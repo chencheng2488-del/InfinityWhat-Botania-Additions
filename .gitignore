@@ -1,9 +1,28 @@
-﻿build/
-.gradle/
-run/
-server-test/
-logs/
-.idea/
-.vscode/
-bin/
-*.iml
+# 本地工作区（多版本并列）通用忽略规则
+# 上游 .gitignore 用的是根目录相对写法，多版本布局下改为匹配任意层级
+
+**/build/
+**/.gradle/
+**/out/
+**/bin/
+**/run/
+**/runs/
+**/run-data/
+**/logs/
+**/repo/
+**/libs/
+**/server-test/
+**/.idea/
+**/.vscode/
+**/.settings/
+**/.metadata/
+**/.eclipse/
+**/.classpath
+**/.project
+**/*.iml
+**/*.ipr
+**/*.iws
+**/*.launch
+**/*.log
+**/hs_err_pid*
+**/*.hprof
