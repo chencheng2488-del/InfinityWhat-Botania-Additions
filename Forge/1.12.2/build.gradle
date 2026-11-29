@@ -31,6 +31,7 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'debug'
+            property 'topolib.bridge.selftest', System.getProperty('topolib.bridge.selftest', 'false')
         }
     }
 }
