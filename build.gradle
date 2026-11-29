@@ -37,6 +37,7 @@ minecraft {
 
 repositories {
     mavenCentral()
+    mavenLocal()
     // Botania / JEI 1.12.2 artifacts.
     maven { url = 'https://maven.blamejared.com' }
     flatDir { dirs 'libs' }
@@ -47,6 +48,8 @@ dependencies {
 
     // Required at runtime, compile-only here: never bundled into the add-on jar.
     compileOnly fg.deobf('local:Botania-1.12.2:1.10-364.4')
+    // Topolib 1.12.2 adapter: compile-only; the adapter is a separate mod at runtime.
+    compileOnly 'com.bandybus.topolib:topolib-forge-1.12.2:0.2.0-beta.0'
     // Optional JEI integration; compile-only, never bundled. The 1.12 JEI API is only used by
     // the @JEIPlugin class, which JEI loads on the client when it is installed.
     compileOnly files('libs/jei_1.12.2-4.16.6.1033.jar')

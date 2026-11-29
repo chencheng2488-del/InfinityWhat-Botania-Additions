@@ -7,6 +7,7 @@ import com.bandybus.infwhat.botania.container.ModGuiHandler;
 import com.bandybus.infwhat.botania.crafting.ModRecipes;
 import com.bandybus.infwhat.botania.item.ModItems;
 import com.bandybus.infwhat.botania.network.ModNetwork;
+import com.bandybus.infwhat.botania.topolib.TopolibBridge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -48,6 +49,7 @@ public class InfinityWhatBotania {
 		ModTileEntities.register();
 		ModRecipes.register();
 		ModNetwork.register();
+		TopolibBridge.register();
 		proxy.preInit(event);
 	}
 

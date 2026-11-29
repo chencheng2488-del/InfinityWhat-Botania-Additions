@@ -7,6 +7,6 @@
     "mcversion": "1.12.2",
     "authorList": ["bandybus"],
     "logoFile": "logo.png",
-    "dependencies": ["botania"]
+    "dependencies": ["botania", "after:bandybus_topolib"]
   }
 ]
