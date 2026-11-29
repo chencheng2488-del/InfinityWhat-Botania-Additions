@@ -1,6 +1,8 @@
 package com.bandybus.infwhat.botania.topolib;
 
+import com.bandybus.topolib.adapter.forge.v1_12_2.Forge1122Mod;
 import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Api;
+import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122Discovery;
 import com.bandybus.topolib.adapter.forge.v1_12_2.api.Forge1122NodeRegistration;
 import com.bandybus.topolib.api.LinkRule;
 import com.bandybus.topolib.api.LocalizedText;
@@ -10,10 +12,12 @@ import com.bandybus.topolib.api.NodeType;
 import com.bandybus.topolib.api.ResourceKey;
 import com.bandybus.topolib.api.ResourceStorage;
 import com.bandybus.topolib.api.TypeId;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.Loader;
+import vazkii.botania.common.block.ModBlocks;
 import vazkii.botania.common.block.tile.mana.TilePool;
 
 /**
@@ -51,6 +55,52 @@ public final class TopolibBridge {
                 "Topolib bridge registered: Botania mana pool consumer");
     }
 
+    /**
+     * 真实消费者自测：在服务器世界放一个 Botania mana pool，并让 Topolib 立即登记。
+     * 只在 {@code -Dtopolib.bridge.selftest=true} 时运行；会修改测试世界并关服。
+     */
+    public static void runServerSelfTest(MinecraftServer server) {
+        if (!Boolean.getBoolean("topolib.bridge.selftest")) {
+            return;
+        }
+        WorldServer world = server.getWorld(0);
+        BlockPos origin = world.getSpawnPoint();
+        BlockPos pos = null;
+        for (int radius = 2; radius <= 16 && pos == null; radius++) {
+            for (int dx = -radius; dx <= radius && pos == null; dx++) {
+                for (int dz = -radius; dz <= radius && pos == null; dz++) {
+                    for (int dy = -2; dy <= 8; dy++) {
+                        BlockPos candidate = origin.add(dx, dy, dz);
+                        if (world.isAirBlock(candidate)) {
+                            pos = candidate;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (pos == null) {
+            com.bandybus.infwhat.botania.InfinityWhatBotania.LOGGER.error(
+                    "[BRIDGE-SELFTEST] no air position near spawn {}", origin);
+            server.initiateShutdown();
+            return;
+        }
+        world.setBlockState(pos, ModBlocks.pool.getDefaultState(), 3);
+        Forge1122Discovery.registerNow(world, pos);
+        int nodes = Forge1122Mod.instance().topology().nodeCount();
+        boolean tile = world.getTileEntity(pos) instanceof TilePool;
+        ResourceStorage storage = Forge1122Api.storageAt(world, pos);
+        com.bandybus.infwhat.botania.InfinityWhatBotania.LOGGER.info(
+                "[BRIDGE-SELFTEST] pool={} tile={} nodes={} storage={}/{}",
+                pos, tile, nodes, storage == null ? -1 : storage.amount(),
+                storage == null ? -1 : storage.capacity());
+        if (!tile || nodes <= 0 || storage == null) {
+            com.bandybus.infwhat.botania.InfinityWhatBotania.LOGGER.error(
+                    "[BRIDGE-SELFTEST] FAILED");
+        }
+        server.initiateShutdown();
+    }
+
     private static ResourceStorage storageAt(WorldServer world, BlockPos pos) {
         TileEntity tile = world.getTileEntity(pos);
         if (tile instanceof TilePool) {
@@ -79,12 +129,13 @@ public final class TopolibBridge {
 
         @Override
         public long capacity() {
-            return pool.manaCap;
+            return pool.manaCap > 0 ? pool.manaCap : TilePool.MAX_MANA;
         }
 
         @Override
         public long space() {
-            return pool.getAvailableSpaceForMana();
+            long space = pool.getAvailableSpaceForMana();
+            return space > 0 ? space : 0L;
         }
 
         @Override

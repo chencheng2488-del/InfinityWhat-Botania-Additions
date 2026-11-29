@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -65,5 +66,11 @@ public class InfinityWhatBotania {
 	public void postInit(FMLPostInitializationEvent event) {
 		proxy.postInit(event);
 		LOGGER.info("Infinity What: Botania Additions loaded");
+	}
+
+	@Mod.EventHandler
+	public void serverStarted(FMLServerStartedEvent event) {
+		TopolibBridge.runServerSelfTest(
+				net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
 	}
 }
